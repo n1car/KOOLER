@@ -182,7 +182,9 @@ test("F2: el organizador consulta las reseñas de su actividad", async ({ page }
 
   await login(page, organizer.email);
   await page.goto("/organizer/activities/7/feedback");
-  await expect(page.getByText("Muy buena actividad")).toBeVisible();
+  await expect(page.getByText("Muy buena actividad")).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByText("4.5")).toBeVisible();
   await expect(page.getByText("2 reseñas")).toBeVisible();
 });

@@ -10,7 +10,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   // Permitir peticiones desde el frontend (Next.js)
-  app.enableCors();
+  app.enableCors({ exposedHeaders: ['Content-Disposition'] });
 
   // Validación automática de DTOs
   app.useGlobalPipes(

@@ -68,7 +68,6 @@ async function createFixture(sessionCount: number): Promise<{
       registrationDeadline: deadline.toISOString(),
       isCertifiable: true,
       minAttendancePercentage: 80,
-      sessions,
     },
   });
   expect(created.status(), "crear actividad controlada").toBe(201);
@@ -78,7 +77,21 @@ async function createFixture(sessionCount: number): Promise<{
     `${apiURL}/activities/${activity.id}/enroll`,
     { headers: studentHeaders },
   );
-  expect(enrollment.status(), "inscribir estudiante demo").toBe(200);
+  expect(
+    enrollment.status(),
+    `inscribir estudiante demo: ${await enrollment.text()}`,
+  ).toBe(200);
+
+  for (const session of sessions) {
+    const createdSession = await api.post(
+      `${apiURL}/activities/${activity.id}/sessions`,
+      { headers: organizerHeaders, data: session },
+    );
+    expect(
+      createdSession.status(),
+      `crear sesión de prueba: ${await createdSession.text()}`,
+    ).toBe(201);
+  }
 
   const finished = await api.patch(`${apiURL}/activities/${activity.id}`, {
     headers: organizerHeaders,
