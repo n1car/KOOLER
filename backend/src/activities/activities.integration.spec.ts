@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable, ValidationPipe } from '@nestjs/common';
+﻿import { CanActivate, ExecutionContext, Injectable, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { describe, beforeAll, afterAll, it, expect } from 'vitest';
@@ -125,16 +125,18 @@ describe('Activities flow (integración sin BD)', () => {
   // Verifica juntos los códigos HTTP y los cupos que observa el cliente al completar el flujo.
   it('flujo completo: crear -> inscribir -> duplicado bloqueado -> cupo agotado', async () => {
     currentUser = organizer;
+    const activityDate = new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)).toISOString().slice(0, 10);
+    const registrationDeadline = new Date(Date.now() + (29 * 24 * 60 * 60 * 1000)).toISOString();
     const created = await request(app.getHttpServer())
       .post('/api/activities')
       .send({
         name: 'Torneo relámpago',
         description: 'Fútbol 5',
-        date: '2026-11-20',
+        date: activityDate,
         startTime: '10:00',
         endTime: '12:00',
         capacity: 2,
-        registrationDeadline: '2026-11-19T23:59:59.000Z',
+        registrationDeadline,
       })
       .expect(201);
     const activityId = created.body.id;
