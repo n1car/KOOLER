@@ -8,7 +8,8 @@
     "start": "next start -p 3001",
     "lint": "eslint",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "test:e2e": "npm run e2e"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -30,3 +30,7 @@ data/
 .DS_Store
 Thumbs.db
 .neon
+
+# Playwright reports and failure diagnostics
+frontend/playwright-report/
+frontend/test-results/
