@@ -32,6 +32,30 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: kooler_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kooler_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PORT: 3000
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: kooler_db
+      DB_SSL: "false"
+      JWT_SECRET: kooler-ci-jwt-secret-for-e2e-tests-only-2026
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3000/api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,6 +68,19 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Start backend for E2E
+        shell: bash
+        run: |
+          npm ci --prefix ../backend
+          (cd ../backend && npm run start:dev > "$RUNNER_TEMP/kooler-backend.log" 2>&1 &)
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/kooler-backend.log"
+          exit 1
       - run: npm run e2e
         env:
           CI: true
