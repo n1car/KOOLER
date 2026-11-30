@@ -128,3 +128,8 @@ Este documento registra de forma general el apoyo recibido de herramientas de In
 - **Herramienta:** OpenCode.
 - **Uso:** apoyo puntual en tokens de color, botones, layout de autenticación e iconos por categoría.
 - **Verificación:** frontend `npm run lint`, `npm test` (26/26) y `npm run build` en verde.
+
+## CI y recorridos E2E (Jhon)
+- **Herramienta:** Codex.
+- **Uso:** apoyo para añadir validaciones automatizadas de los flujos frontend F1, F2 y F3.
+- **Verificación:** frontend `npm run lint`, `npm test`, `npm run build`, E2E (7/7); backend lint, test (120/120) y build.

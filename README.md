@@ -24,7 +24,7 @@ El frontend consume el backend real en los flujos de autenticación, actividades
 | Autenticación | JWT y Passport |
 | Validación | class-validator y class-transformer |
 | Contenedores | Docker Compose |
-| Pruebas | Pruebas automatizadas del backend |
+| Pruebas | Jest, Vitest y Playwright |
 
 ## Estructura del proyecto
 
@@ -125,7 +125,7 @@ Las cuentas de demostración no deben utilizarse en producción. Si necesitas la
 
 **Objetivo de la entrega:** que el frontend consuma el backend con sesión real, permisos por rol, manejo de errores y al menos **2 de las 3 funcionalidades de punta a punta**.
 
-### Estado D3 y faltantes (actualizado 2026-11-16)
+### Estado D3 y faltantes (actualizado 2026-11-30)
 
 | Integrante | Funcionalidad | Backend | Frontend | Estado D3 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -305,12 +305,12 @@ Un caso de prueba manual es una lista de pasos que una persona ejecuta en la int
 
 **Evidencias:**
 
-* Verificación actual: backend `npm test` **120/120**, e2e F3 **23/23**, lint y build; frontend `npm test` **28/28** y lint.
-* Login/logout de estudiante y organizador verificado manualmente contra la URL desplegada.
-* Smoke de producción: **27/27 OK** contra `https://kooler-api-neon.onrender.com/api` (F1, F2 y F3).
-* El build frontend compila y pasa TypeScript, pero Next.js detiene el comando por una vulnerabilidad conocida de la versión instalada; requiere evaluar la actualización recomendada.
+* Verificación local del código actual: backend `npm test` **120/120**, lint y build; frontend `npm test` **28/28**, lint, build y E2E **7/7**.
+* Las pruebas E2E del frontend usan respuestas simuladas del API. Comprueban crear/finalizar e inscribirse en actividades (F1), enviar/consultar reseñas (F2), registrar asistencia y consultar elegibilidad para certificado (F3); no sustituyen las pruebas contra un backend real.
+* La verificación manual de login/logout y el smoke desplegado **27/27** constan como evidencia histórica del equipo; no se repitieron en esta revisión.
+* No se repitió el smoke de producción porque crea registros persistentes. La prueba E2E del backend tampoco se ejecutó localmente, pues requiere Docker/PostgreSQL en `localhost:5433`.
+* Frontend actualizado a Next.js **16.4.6**. Se usa una pila de fuentes del sistema para que el build no dependa de descargar Google Fonts.
 * URLs: backend `https://kooler-api-neon.onrender.com`, frontend `https://kooler-web-neon.onrender.com`.
-* `npm run test:e2e` del backend requiere Docker/PostgreSQL local en `localhost:5433`; no se ejecutó en esta máquina porque Docker estaba apagado.
 
 **Problemas y decisiones de D3:**
 
@@ -420,7 +420,10 @@ cd frontend
 npm run lint
 npm run build
 npm test
+npm run e2e
 ```
+
+Las pruebas E2E del frontend arrancan Next.js automáticamente y simulan las respuestas del API, por lo que validan la interfaz sin modificar la base de datos.
 
 El E2E del backend (`npm run test:e2e` en `backend/`) requiere Docker con PostgreSQL local en `localhost:5433` y la base `kooler_db`.
 
